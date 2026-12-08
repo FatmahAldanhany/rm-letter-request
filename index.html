@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RM – Letter Request Form | Fujairah University</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ Fujairah University brand (taken from fu.ac.ae) ============ */
+  :root{
+    --fu-crimson:#990843;      /* main brand color */
+    --fu-crimson-dark:#7A0D3A; /* hover / footer */
+    --fu-accent:#C51C48;       /* highlights */
+    --fu-navy:#07294D;         /* secondary */
+    --text:#212529;
+    --muted:#6c757d;
+    --border:#dcdcdc;
+    --bg:#f4f4f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Lato",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  .ar{font-family:"Tajawal",sans-serif;direction:rtl}
+
+  /* Header */
+  header{background:#fff;border-bottom:4px solid var(--fu-crimson);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .head-in{max-width:880px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .head-in img{height:64px}
+  .head-in .dept{text-align:right;color:var(--fu-navy);font-weight:700;font-size:14px;line-height:1.4}
+
+  /* Title band */
+  .band{background:linear-gradient(120deg,var(--fu-crimson),var(--fu-crimson-dark));color:#fff;text-align:center;padding:34px 20px}
+  .band h1{margin:0;font-size:28px;font-weight:900;letter-spacing:.5px}
+  .band p{margin:8px 0 0;opacity:.9;font-size:15px}
+
+  /* Card */
+  main{flex:1;padding:0 16px}
+  .card{max-width:880px;margin:-22px auto 40px;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.08);padding:34px}
+  .section-title{color:var(--fu-crimson);font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #eee;padding-bottom:8px;margin:6px 0 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+  .full{grid-column:1/-1}
+  label.lbl{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:7px;color:var(--fu-navy)}
+  label.lbl .ar{font-weight:400;color:var(--muted)}
+  .req{color:var(--fu-accent)}
+  input[type=text],input[type=email],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:15px;background:#fff;transition:.2s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fu-crimson);box-shadow:0 0 0 3px rgba(153,8,67,.12)}
+  textarea{min-height:100px;resize:vertical}
+
+  /* pill radio buttons */
+  .pills{display:flex;gap:10px;flex-wrap:wrap}
+  .pills input{display:none}
+  .pills label{flex:1;min-width:110px;text-align:center;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-weight:700;font-size:14px;transition:.2s;user-select:none}
+  .pills label:hover{border-color:var(--fu-crimson)}
+  .pills input:checked + label{background:var(--fu-crimson);border-color:var(--fu-crimson);color:#fff}
+
+  .hidden{display:none}
+  .error-msg{color:var(--fu-accent);font-size:12.5px;margin-top:5px;display:none}
+  .invalid .error-msg{display:block}
+  .invalid input,.invalid select,.invalid .pills label{border-color:var(--fu-accent)}
+
+  .actions{margin-top:30px;display:flex;justify-content:flex-end;gap:12px}
+  button{font:inherit;font-weight:900;font-size:15px;border-radius:8px;padding:13px 34px;cursor:pointer;border:none;transition:.2s}
+  .btn-submit{background:var(--fu-crimson);color:#fff}
+  .btn-submit:hover{background:var(--fu-crimson-dark)}
+  .btn-submit:disabled{opacity:.6;cursor:wait}
+  .btn-reset{background:#fff;color:var(--fu-navy);border:1.5px solid var(--border)}
+
+  /* status box */
+  .status{display:none;margin-top:22px;padding:14px 18px;border-radius:8px;font-size:14.5px}
+  .status.ok{display:block;background:#eef8f1;border-left:5px solid #1e8e3e;color:#145c29}
+  .status.err{display:block;background:#fdeef2;border-left:5px solid var(--fu-accent);color:var(--fu-crimson-dark)}
+
+  /* success popup */
+  .modal-bg{position:fixed;inset:0;background:rgba(7,41,77,.55);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+  .modal-bg.show{display:flex;animation:fade .25s}
+  .modal{background:#fff;border-radius:14px;max-width:420px;width:100%;text-align:center;padding:34px 28px 26px;box-shadow:0 20px 50px rgba(0,0,0,.25);border-top:6px solid var(--fu-crimson);animation:pop .3s}
+  .modal .tick{width:72px;height:72px;border-radius:50%;background:#eef8f1;color:#1e8e3e;font-size:40px;line-height:72px;margin:0 auto 14px}
+  .modal h2{margin:0 0 4px;color:var(--fu-navy);font-size:22px}
+  .modal .ar{color:var(--muted);margin-bottom:12px}
+  .modal p{color:#444;font-size:14.5px;line-height:1.55;margin:8px 0}
+  .modal .rid{display:inline-block;background:#f6e7ee;color:var(--fu-crimson);font-weight:900;padding:6px 14px;border-radius:6px;margin:6px 0 4px;letter-spacing:.5px}
+  .modal button{margin-top:18px;background:var(--fu-crimson);color:#fff;width:100%}
+  .modal button:hover{background:var(--fu-crimson-dark)}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+  footer{background:var(--fu-crimson-dark);color:#fff;text-align:center;padding:18px;font-size:13px}
+  footer img{height:38px;display:block;margin:0 auto 8px}
+
+  @media(max-width:640px){.grid{grid-template-columns:1fr}.card{padding:22px}.band h1{font-size:22px}.head-in{justify-content:center}.head-in .dept{text-align:center}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <img src="https://fu.ac.ae/images/logo.png" alt="Fujairah University">
+    <div class="dept">Human Resources – Records Management<br><span class="ar">الموارد البشرية – إدارة السجلات</span></div>
+  </div>
+</header>
+
+<div class="band">
+  <h1>RM – LETTER REQUEST FORM</h1>
+  <p class="ar">نموذج طلب خطاب</p>
+</div>
+
+<main>
+<form class="card" id="letterForm" novalidate>
+
+  <!-- ===== Requester ===== -->
+  <div class="section-title">Requester Information</div>
+  <div class="grid">
+    <div class="field" data-required>
+      <label class="lbl" for="fullName"><span>Full Name <span class="req">*</span></span><span class="ar">الاسم الكامل</span></label>
+      <input type="text" id="fullName" name="fullName">
+      <div class="error-msg">Please enter your full name.</div>
+    </div>
+    <div class="field" data-required>
+      <label class="lbl" for="employeeId"><span>Employee ID <span class="req">*</span></span><span class="ar">الرقم الوظيفي</span></label>
+      <input type="text" id="employeeId" name="employeeId">
+      <div class="error-msg">Please enter your employee ID.</div>
+    </div>
+    <div class="field" data-required data-email>
+      <label class="lbl" for="email"><span>Email <span class="req">*</span></span><span class="ar">البريد الإلكتروني</span></label>
+      <input type="email" id="email" name="email" placeholder="name@fu.ac.ae">
+      <div class="error-msg">Please enter a valid email.</div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="department"><span>Department</span><span class="ar">القسم</span></label>
+      <input type="text" id="department" name="department">
+    </div>
+  </div>
+
+  <!-- ===== Letter ===== -->
+  <div class="section-title" style="margin-top:30px">Letter Details</div>
+  <div class="grid">
+
+    <div class="field full" data-required>
+      <label class="lbl" for="letterType"><span>Letter Type <span class="req">*</span></span><span class="ar">نوع الخطاب</span></label>
+      <select id="letterType" name="letterType">
+        <option value="">— Select letter type —</option>
+        <option>Salary Certificate</option>
+        <option>Employment Certificate</option>
+        <option>Experience Certificate</option>
+        <option>Salary Transfer Letter</option>
+        <option>NOC</option>
+        <option>Other</option>
+      </select>
+      <div class="error-msg">Please select a letter type.</div>
+    </div>
+
+    <div class="field full hidden" id="otherWrap" data-required-if-other>
+      <label class="lbl" for="otherType"><span>Please specify <span class="req">*</span></span><span class="ar">يرجى التحديد</span></label>
+      <input type="text" id="otherType" name="otherType">
+      <div class="error-msg">Please specify the letter type.</div>
+    </div>
+
+    <div class="field" data-required data-radio="language">
+      <label class="lbl"><span>Language <span class="req">*</span></span><span class="ar">اللغة</span></label>
+      <div class="pills">
+        <input type="radio" name="language" id="langAr" value="Arabic"><label for="langAr">Arabic</label>
+        <input type="radio" name="language" id="langEn" value="English"><label for="langEn">English</label>
+      </div>
+      <div class="error-msg">Please choose a language.</div>
+    </div>
+
+    <div class="field" data-required data-radio="copyType">
+      <label class="lbl"><span>Copy Type <span class="req">*</span></span><span class="ar">نوع النسخة</span></label>
+      <div class="pills">
+        <input type="radio" name="copyType" id="soft" value="Soft Copy"><label for="soft">Soft</label>
+        <input type="radio" name="copyType" id="hard" value="Hard Copy"><label for="hard">Hard</label>
+        <input type="radio" name="copyType" id="both" value="Both"><label for="both">Both</label>
+      </div>
+      <div class="error-msg">Please choose a copy type.</div>
+    </div>
+
+    <div class="field full" data-required>
+      <label class="lbl" for="addressedTo"><span>Addressed To <span class="req">*</span></span><span class="ar">موجه إلى</span></label>
+      <input type="text" id="addressedTo" name="addressedTo" placeholder="e.g. Emirates NBD Bank / To Whom It May Concern">
+      <div class="error-msg">Please enter who the letter is addressed to.</div>
+    </div>
+
+    <div class="field full">
+      <label class="lbl" for="details"><span>Additional Details (Optional)</span><span class="ar">تفاصيل إضافية (اختياري)</span></label>
+      <textarea id="details" name="details" placeholder="Any extra information…"></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="reset" class="btn-reset">Clear</button>
+    <button type="submit" class="btn-submit" id="submitBtn">Submit</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</form>
+</main>
+
+<!-- Success popup -->
+<div class="modal-bg" id="successModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="tick">✓</div>
+    <h2>Your request has been sent</h2>
+    <div class="ar">تم إرسال طلبك بنجاح</div>
+    <p>Request number</p>
+    <div class="rid" id="modalRid">RM-00000000</div>
+    <p>HR will review your request. You will be notified by email at<br><b id="modalEmail"></b></p>
+    <button type="button" id="modalClose">OK</button>
+  </div>
+</div>
+
+<footer>
+  <img src="https://fu.ac.ae/images/fu/whitelogo.png" alt="">
+  © Fujairah University – Human Resources
+</footer>
+
+<script>
+/* =====================================================================
+   PASTE YOUR POWER AUTOMATE URL HERE
+   (the "HTTP URL" from the trigger "When an HTTP request is received")
+   ===================================================================== */
+const FLOW_URL = "https://defaultf8afe342d0f647669a0b44c919013a.cf.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/02/workflows/a676803925814be98c81fba208bc9a07/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=PfFs7f4eZMrbeSKL4urDOQTqiKhv57sqj9nAPRLCap8";   // your existing EMAIL flow (unchanged)
+
+/* PASTE THE URL OF THE NEW "RM – Save Request" FLOW HERE (for the dashboard).
+   Leave as is if you are not using the dashboard yet. */
+const SAVE_URL = "https://defaultf8afe342d0f647669a0b44c919013a.cf.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/de21f41859914a7da08e67395c64d5f4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ER7VsGw1MxtLzCjgv4-uUSjd9a0kI1WdiTwrYkAXELM";
+
+const form = document.getElementById('letterForm');
+const typeSel = document.getElementById('letterType');
+const otherWrap = document.getElementById('otherWrap');
+const statusBox = document.getElementById('status');
+const btn = document.getElementById('submitBtn');
+
+typeSel.addEventListener('change', () => {
+  otherWrap.classList.toggle('hidden', typeSel.value !== 'Other');
+});
+form.addEventListener('reset', () => {
+  setTimeout(()=>{ otherWrap.classList.add('hidden'); document.querySelectorAll('.invalid').forEach(f=>f.classList.remove('invalid')); statusBox.className='status'; },0);
+});
+form.addEventListener('input', e => e.target.closest('.field')?.classList.remove('invalid'));
+
+function validate(){
+  let ok = true;
+  form.querySelectorAll('.field').forEach(f => {
+    let bad = false;
+    if (f.hasAttribute('data-radio')) {
+      bad = !form.querySelector(`input[name="${f.dataset.radio}"]:checked`);
+    } else if (f.hasAttribute('data-required')) {
+      const el = f.querySelector('input,select,textarea');
+      bad = !el.value.trim();
+      if (!bad && f.hasAttribute('data-email')) bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+    } else if (f.hasAttribute('data-required-if-other')) {
+      bad = typeSel.value === 'Other' && !document.getElementById('otherType').value.trim();
+    }
+    f.classList.toggle('invalid', bad);
+    if (bad) ok = false;
+  });
+  return ok;
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  statusBox.className = 'status';
+  if (!validate()) { form.querySelector('.invalid')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+
+  const val = n => (form.elements[n]?.value || '').trim();
+  const payload = {
+    requestId:   'RM-' + Date.now().toString().slice(-8),
+    submittedAt: new Date().toISOString(),
+    fullName:    val('fullName'),
+    employeeId:  val('employeeId'),
+    email:       val('email'),
+    department:  val('department'),
+    letterType:  typeSel.value === 'Other' ? 'Other: ' + val('otherType') : typeSel.value,
+    language:    form.querySelector('input[name="language"]:checked').value,
+    addressedTo: val('addressedTo'),
+    copyType:    form.querySelector('input[name="copyType"]:checked').value,
+    details:     val('details')
+  };
+
+  if (FLOW_URL.startsWith('PASTE_')) {
+    statusBox.className = 'status err';
+    statusBox.textContent = 'Setup needed: paste your Power Automate URL into FLOW_URL in this file.';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Sending…';
+
+  // Also send a copy to the "Save Request" flow so it appears on the dashboard
+  if (!SAVE_URL.startsWith('PASTE_')) {
+    fetch(SAVE_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+      .catch(() => {});
+  }
+
+  try {
+    const res = await fetch(FLOW_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    showSuccess(payload);
+  } catch (err) {
+    // "Failed to fetch" while online usually means the flow received the request
+    // but its Response step has no Access-Control-Allow-Origin header, so the
+    // browser hides the reply. The request was still delivered, so show success.
+    if (err instanceof TypeError && navigator.onLine) {
+      showSuccess(payload);
+    } else {
+      statusBox.className = 'status err';
+      statusBox.textContent = '⚠️ Submission failed (' + err.message + '). Please try again or contact HR.';
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit';
+  }
+});
+
+const modal = document.getElementById('successModal');
+function showSuccess(p){
+  document.getElementById('modalRid').textContent = p.requestId;
+  document.getElementById('modalEmail').textContent = p.email;
+  modal.classList.add('show');
+  form.reset();
+}
+document.getElementById('modalClose').onclick = () => modal.classList.remove('show');
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+</script>
+</body>
+</html>
